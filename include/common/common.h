@@ -33,21 +33,39 @@ extern const size_t ALIGN_SIZE; // 32
 #define BASE(self) (&((self)->base))
 
 #if defined(__GNUC__) || defined(__clang__)
+
 #define container_of(ptr, type, member) ({                  \
   const typeof(((type *)0)->member) *__mptr = (ptr);        \
   (type *)((char *)__mptr - offsetof(type, member));        \
 })
-#else
-#define container_of(ptr, type, member) \
-  ((type *)((char *)(ptr) - offsetof(type, member)))
-#endif
 
-#if defined(__GNUC__) || defined(__clang__)
 #define container_of_arr(ptr, type, member) ({                  \
   const typeof(((type *)0)->member[0]) *__mptr = (ptr);        \
   (type *)((char *)__mptr - offsetof(type, member));        \
 })
+
+#define MAX(a, b) ({       \
+  typeof(a) _a = (a);      \
+  typeof(b) _b = (b);      \
+  _a > _b ? _a : _b;       \
+})
+
+#define MIN(a, b) ({       \
+  typeof(a) _a = (a);      \
+  typeof(b) _b = (b);      \
+  _a < _b ? _a : _b;       \
+})
+
 #else
+
+#define container_of(ptr, type, member) \
+  ((type *)((char *)(ptr) - offsetof(type, member)))
+
 #define container_of_arr(ptr, type, member) \
   ((type *)((char *)(ptr) - offsetof(type, member)))
+
+#define MAX(a, b) ((void)0, ((a) > (b) ? (a) : (b)))
+
+#define MIN(a, b) ((void)0, ((a) < (b) ? (a) : (b)))
+
 #endif
