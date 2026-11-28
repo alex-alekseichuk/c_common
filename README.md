@@ -1,6 +1,7 @@
-Common C library.
+# Common C library
 
-We use Conan to install external dependencies
+## Conan
+Use Conan to install external dependencies
 and generate the files that CMake needs to find this library and build our projects.
 
 Install conan CLI tool:
@@ -17,6 +18,8 @@ You can check it later: /home/alex/.conan2/profiles/default.
 conan profile detect --force
 conan profile path default
 ```
+
+## Build (Linux)
 
 Debug:
 
@@ -47,7 +50,7 @@ To run tests in parallel:
 ctest -j 4
 ```
 
-Build on windows:
+## Build (Windows)
 
 Debug:
 ```bash
@@ -64,7 +67,32 @@ ctest -C Release
 ```
 
 
-TODO:
+## Clean
+
+Preview exactly what would be removed:
+```bash
+git clean -ndx
+```
+Actually, clean:
+```bash
+git clean -fdx
+```
+
+Alternatively, by hand,
+remove the build folders and the Conan/CMake files generated in the project root
+(all of them are already .gitignored, so nothing tracked is deleted):
+
+```bash
+rm -rf debug release build Testing .cache
+rm -f compile_commands.json
+rm -f conan_toolchain.cmake conandeps_legacy.cmake cmakedeps_macros.cmake
+rm -f conanbuildenv-*.sh deactivate_conanbuildenv-*.sh conanrunenv-*.sh deactivate_conanrunenv-*.sh
+rm -f conanbuild.sh conanrun.sh deactivate_conanbuild.sh deactivate_conanrun.sh
+rm -f unity-*.cmake CMakePresets.json CMakeUserPresets.json
+```
+
+
+## TODO:
 
 - stream: foreach, map, filter, reduce
 - example: calculator, polish-notation
