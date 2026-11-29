@@ -1,11 +1,10 @@
 #pragma once
 /**
- * Arena allocator allocates memory in a pre-allocated buffer.
- * It can be instantiated dynamically in runtime by make_arena_allocator(),
- * or statically in compile time: define by STATIC_ARENA macro, then init by static_arena_allocator().
- *
- * It's useful for allocating many small objects, as it reduces the number of system calls.
- * Also, it can be used to allocate memory in a fixed-size buffer, which is useful for embedded systems.
+ * Buffer arena: the Arena struct is stored at the beginning of the caller's
+ * buffer, so usable capacity is size - ALIGN(sizeof(Arena)) (32 bytes on x86-64),
+ * unlike malloc_arena() where the full requested size is usable.
+ * make_buffer_arena() returns NULL when size <= ALIGN(sizeof(Arena)).
+ * The buffer must outlive the arena; there is no free function for it.
  */
 
 #include <stddef.h>

@@ -16,7 +16,7 @@ typedef int(*cmp_fn)(void *a, void *b);
 #define RB_BLACK 0
 
 typedef struct RbNode RbNode;
-extern RbNode RB_NIL;
+extern const RbNode RB_NIL;
 
 COMMON_API void rb_insert_fixup_impl(void *tree, void *node);
 COMMON_API void rb_delete_impl(void *tree, void *node);
@@ -105,16 +105,23 @@ T T##RbTree##_delete(T##RbTree *tree, T##RbNode *node) {                    \
                                                                             \
 void T##RbTree##_range_query(T##RbTree *tree, T min, T max, void (*callback)(T)) { \
     if (tree->root == T##RbNIL) return; \
-    T##RbNode *stack[100]; \
-    int stack_size = 0; \
+    T##RbNode **stack = NULL; \
+    size_t stack_cap = 0, stack_size = 0; \
     T##RbNode *current = tree->root; \
  \
     while (current != T##RbNIL || stack_size > 0) { \
         while (current != T##RbNIL) { \
+            if (stack_size == stack_cap) { \
+                stack_cap = (stack_cap == 0) ? 16 : stack_cap * 2; \
+                T##RbNode **grew = REALLOC_N(tree->alloc, stack, T##RbNode*, stack_cap); \
+                if (!grew) break; \
+                stack = grew; \
+            } \
             stack[stack_size++] = current; \
             current = current->left; \
         } \
  \
+        if (stack_size == 0) break; \
         current = stack[--stack_size]; \
  \
         int cmp_min = tree->cmp(&current->value, &min); \
@@ -126,6 +133,7 @@ void T##RbTree##_range_query(T##RbTree *tree, T min, T max, void (*callback)(T))
  \
         current = current->right; \
     } \
+    if (stack) FREE(tree->alloc, stack); \
 } \
 
 _END_EXTERN_C

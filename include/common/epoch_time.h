@@ -115,6 +115,11 @@ static inline long long epoch_nanos(void) {
 #define SEC_AS_MICROSEC 1000000
 #define SEC_AS_NSEC 1000000000
 
+typedef struct timesec {
+    time_t    tv_sec;
+    long long tv_nsec;
+} timesec;
+
 // returns something like 5.2017 seconds
 static double timesec_diff(struct timesec start, struct timesec end) {
 	struct timesec temp;

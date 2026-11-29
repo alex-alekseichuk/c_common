@@ -7,12 +7,16 @@ typedef struct RbNode {
     unsigned char color;
 } RbNode;
 
-RbNode RB_NIL = {
+const RbNode RB_NIL = {
     .left=NULL,
     .right=NULL,
     .parent=NULL,
     .color=RB_BLACK
-}, *P_RB_NIL = &RB_NIL;
+};
+
+// color of a node pointer that may be &RB_NIL (whose children are NULL);
+// the NIL sentinel and its descendants count as black, per CLRS
+#define RB_COLOR(n) ((n) == &RB_NIL || (n) == NULL ? RB_BLACK : (n)->color)
 
 typedef struct RbTree {
     Allocator *alloc;
@@ -123,69 +127,79 @@ static void rb_transplant(RbTree *t, RbNode *u, RbNode *v) {
     else
         u->parent->right = v;
 
-    v->parent = u->parent;
+    if (v != &RB_NIL)
+        v->parent = u->parent;
 }
 
-static void rb_delete_fixup(RbTree *t, RbNode *x) {
+// hole: the node whose child slot holds x when x == &RB_NIL
+// (the logical parent of the hole left by the deletion)
+static void rb_delete_fixup(RbTree *t, RbNode *x, RbNode *hole) {
     while (x != t->root && x->color == RB_BLACK) {
-        if (x == x->parent->left) {
-            RbNode *w = x->parent->right; // brother
+        RbNode *p = (x == &RB_NIL) ? hole : x->parent;
+
+        if (x == p->left) {
+            RbNode *w = p->right; // brother
 
             if (w->color == RB_RED) { // case 1
                 w->color = RB_BLACK;
-                x->parent->color = RB_RED;
-                left_rotate(t, x->parent);
-                w = x->parent->right;
+                p->color = RB_RED;
+                left_rotate(t, p);
+                w = p->right;
             }
 
-            if (w->left->color == RB_BLACK && w->right->color == RB_BLACK) { // case 2
-                w->color = RB_RED;
-                x = x->parent;
+            if (RB_COLOR(w->left) == RB_BLACK && RB_COLOR(w->right) == RB_BLACK) { // case 2
+                if (w != &RB_NIL)
+                    w->color = RB_RED;
+                x = p;
             } else {
-                if (w->right->color == RB_BLACK) { // case 3
+                if (RB_COLOR(w->right) == RB_BLACK) { // case 3
                     w->left->color = RB_BLACK;
                     w->color = RB_RED;
                     right_rotate(t, w);
-                    w = x->parent->right;
+                    w = p->right;
                 }
 
                 // case 4
-                w->color = x->parent->color;
-                x->parent->color = RB_BLACK;
-                w->right->color = RB_BLACK;
-                left_rotate(t, x->parent);
+                w->color = p->color;
+                p->color = RB_BLACK;
+                if (w->right != &RB_NIL)
+                    w->right->color = RB_BLACK;
+                left_rotate(t, p);
                 x = t->root;
             }
         } else {
-            RbNode *w = x->parent->left;
+            RbNode *w = p->left;
 
             if (w->color == RB_RED) {
                 w->color = RB_BLACK;
-                x->parent->color = RB_RED;
-                right_rotate(t, x->parent);
-                w = x->parent->left;
+                p->color = RB_RED;
+                right_rotate(t, p);
+                w = p->left;
             }
 
-            if (w->right->color == RB_BLACK && w->left->color == RB_BLACK) {
-                w->color = RB_RED;
-                x = x->parent;
+            if (RB_COLOR(w->right) == RB_BLACK && RB_COLOR(w->left) == RB_BLACK) {
+                if (w != &RB_NIL)
+                    w->color = RB_RED;
+                x = p;
             } else {
-                if (w->left->color == RB_BLACK) {
+                if (RB_COLOR(w->left) == RB_BLACK) {
                     w->right->color = RB_BLACK;
                     w->color = RB_RED;
                     left_rotate(t, w);
-                    w = x->parent->left;
+                    w = p->left;
                 }
 
-                w->color = x->parent->color;
-                x->parent->color = RB_BLACK;
-                w->left->color = RB_BLACK;
-                right_rotate(t, x->parent);
+                w->color = p->color;
+                p->color = RB_BLACK;
+                if (w->left != &RB_NIL)
+                    w->left->color = RB_BLACK;
+                right_rotate(t, p);
                 x = t->root;
             }
         }
     }
-    x->color = RB_BLACK;
+    if (x != &RB_NIL)
+        x->color = RB_BLACK;
 }
 
 void rb_delete_impl(void *tree, void *node) {
@@ -194,24 +208,35 @@ void rb_delete_impl(void *tree, void *node) {
     RbNode *y = z;
     unsigned char y_original_color = y->color;
     RbNode *x;
+    RbNode *hole;
 
+    // when z is removed, its child (x) or NIL takes z's slot, so the
+    // logical parent of that position is z's parent (or z itself, when
+    // a successor y takes z's slot and x = y->right)
     if (z->left == &RB_NIL) {
+        hole = z->parent;
         x = z->right;
         rb_transplant(t, z, z->right);
     } else if (z->right == &RB_NIL) {
+        hole = z->parent;
         x = z->left;
         rb_transplant(t, z, z->left);
     } else {
         y = tree_minimum(t, z->right); // successor
         y_original_color = y->color;
         x = y->right;
+        // where the hole ends up: y's own right slot when y took z's place
+        // directly (y was z's right child), otherwise the slot y left in
+        // its old parent
+        hole = (y->parent == z) ? y : y->parent;
 
-        if (y->parent == z)
+        if (y->parent == z && x != &RB_NIL)
             x->parent = y;
         else {
             rb_transplant(t, y, y->right);
             y->right = z->right;
-            y->right->parent = y;
+            if (y->right != &RB_NIL)
+                y->right->parent = y;
         }
 
         rb_transplant(t, z, y);
@@ -221,7 +246,7 @@ void rb_delete_impl(void *tree, void *node) {
     }
 
     if (y_original_color == RB_BLACK)
-        rb_delete_fixup(t, x);
+        rb_delete_fixup(t, x, hole);
 }
 
 static void rb_node_free(RbTree *tree, const RbNode *node)

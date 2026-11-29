@@ -1,5 +1,8 @@
-// COMMON_API size_t utf8_strlen(const char *s);
-// COMMON_API char* malloc_printf(const char *fmt, ...);
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "common/utils.h"
 
 size_t utf8_strlen(const char *s) {
     size_t count = 0;
@@ -17,10 +20,15 @@ char* malloc_printf(const char *fmt, ...) {
     int n = vsnprintf(NULL, 0, fmt, ap);
     va_end(ap);
 
-    char *buf = malloc(n + 1);
+    if (n < 0)
+        return NULL;
+
+    char *buf = malloc((size_t)n + 1);
+    if (!buf)
+        return NULL;
 
     va_start(ap, fmt);
-    vsnprintf(buf, n + 1, fmt, ap);
+    vsnprintf(buf, (size_t)n + 1, fmt, ap);
     va_end(ap);
 
     return buf;
@@ -38,7 +46,7 @@ char* malloc_printf(const char *fmt, ...) {
 
     free(line);
 */
-size_t read_line(char **lineptr, size_t *n, FILE *stream) {
+int read_line(char **lineptr, size_t *n, FILE *stream) {
     if (!lineptr || !n || !stream) return -1;
 
     size_t size = (*lineptr && *n > 0) ? *n : 128;
@@ -72,10 +80,10 @@ size_t read_line(char **lineptr, size_t *n, FILE *stream) {
         return -1;
 
     (*lineptr)[len] = '\0';
-    return (size_t)len;
+    return (int)len;
 }
 
-int str_split(const char *str, char *tokens[], int size) {
+int str_split(char *str, char *tokens[], int size) {
     int count = 0;
     char *token = strtok(str, " \n");
     while (token != NULL && count < size) {
@@ -85,10 +93,12 @@ int str_split(const char *str, char *tokens[], int size) {
     return count;
 }
 
-char **malloc_split(const char *str, int *out_count) {
-    int capacity = 10;
-    int count = 0;
+char **malloc_split(const char *str, size_t *out_count) {
+    size_t capacity = 10;
+    size_t count = 0;
     char **result = malloc(capacity * sizeof(char*));
+    if (!result)
+        return NULL;
 
     const char *start = str;
 
@@ -103,15 +113,20 @@ char **malloc_split(const char *str, int *out_count) {
         // find word end
         while (*str && *str != ' ') str++;
 
-        int len = str - start;
+        size_t len = (size_t)(str - start);
 
         char *word = malloc(len + 1);
+        if (!word)
+            return NULL;
         memcpy(word, start, len);
         word[len] = '\0';
 
         if (count >= capacity) {
             capacity *= 2;
-            result = realloc(result, capacity * sizeof(char*));
+            char **tmp = realloc(result, capacity * sizeof(char*));
+            if (!tmp)
+                return NULL;
+            result = tmp;
         }
 
         result[count++] = word;

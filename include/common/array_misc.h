@@ -1,3 +1,4 @@
+#pragma once
 /*
 | Task                       | Solution        |
 | -------------------------- | --------------- |
@@ -7,11 +8,13 @@
 | small arrays               | `ARRAY_SSO`     |
 */
 
+#include <stddef.h>
+#include "common/allocator.h"
 
 /*
-✔ zero-allocation
-✔ safe
-✔ perfect for API
+zero-allocation
+safe
+perfect for API
 
 ARRAY_VIEW(int, IntView)
 IntView v = { arr.data, arr.len };
@@ -35,21 +38,21 @@ typedef struct Chunk_##Name {                                             \
     size_t len;                                                          \
     T data[CHUNK];                                                       \
 } Chunk_##Name;                                                          \
-                                                                          \
+                                                                           \
 typedef struct {                                                         \
     Chunk_##Name *head;                                                  \
     Chunk_##Name *tail;                                                  \
     size_t total_len;                                                    \
     Allocator *A;                                                        \
 } Name;                                                                  \
-                                                                          \
+                                                                           \
 static Name Name##_make(Allocator *A) {                                  \
     return (Name){ .A = A };                                             \
 }                                                                        \
-                                                                          \
+                                                                           \
 static int Name##_push(Name *b, T v) {                                   \
     if (!b->tail || b->tail->len == CHUNK) {                             \
-        Chunk_##Name *c = b->A->alloc(b->A->ctx, sizeof(*c));            \
+        Chunk_##Name *c = ALLOC(b->A, sizeof(*c));                       \
         if (!c) return 0;                                                \
         c->len = 0; c->next = NULL;                                      \
         if (b->tail) b->tail->next = c;                                  \
@@ -64,8 +67,8 @@ static int Name##_push(Name *b, T v) {                                   \
 
 
 /*
-✔ no allocations for small arrays
-✔ perfect for strings, tokens, AST
+no allocations for small arrays
+perfect for strings, tokens, AST
 */
 #define ARRAY_SSO(T, Name, N)                                             \
 typedef struct {                                                          \
@@ -74,11 +77,11 @@ typedef struct {                                                          \
     T *data;                                                              \
     T small[N];                                                           \
 } Name;                                                                   \
-                                                                          \
+                                                                           \
 static Name Name##_make(Allocator *A) {                                   \
     return (Name){ .A = A, .data = NULL };                                \
 }                                                                         \
-                                                                          \
+                                                                           \
 static int Name##_push(Name *a, T v) {                                    \
     if (!a->data && a->len < N) {                                         \
         a->small[a->len++] = v;                                           \
@@ -86,20 +89,19 @@ static int Name##_push(Name *a, T v) {                                    \
     }                                                                     \
     if (!a->data) {                                                       \
         a->size = N * 2;                                                  \
-        a->data = a->A->alloc(a->A->ctx, a->size * sizeof(T));           \
+        a->data = ALLOC(a->A, a->size * sizeof(T));                        \
         if (!a->data) return 0;                                           \
         for (size_t i = 0; i < a->len; i++)                               \
             a->data[i] = a->small[i];                                    \
     }                                                                     \
     if (a->len == a->size) {                                              \
         size_t ns = a->size * 2;                                          \
-        T *p = a->A->alloc(a->A->ctx, ns * sizeof(T));                   \
+        T *p = ALLOC(a->A, ns * sizeof(T));                               \
         if (!p) return 0;                                                 \
         for (size_t i = 0; i < a->len; i++) p[i] = a->data[i];            \
-        a->A->free(a->A->ctx, a->data);                                  \
+        FREE(a->A, a->data);                                              \
         a->data = p; a->size = ns;                                       \
     }                                                                     \
     a->data[a->len++] = v;                                                \
     return 1;                                                            \
 }
-

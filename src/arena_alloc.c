@@ -15,7 +15,7 @@
 static void* _arena_alloc(Allocator *alloc, size_t size) {
     Arena *a = container_of(alloc, Arena, base);
 
-    size_t real_size = size + SIZE_T;
+    size_t real_size = size + ALIGN_SIZE;
     real_size = ALIGN(real_size);
 
     if (a->offset + real_size > a->size)
@@ -26,12 +26,16 @@ static void* _arena_alloc(Allocator *alloc, size_t size) {
 
     *((size_t *)ptr) = size;
 
-    return ((size_t *)ptr) + 1;
+    return ((char *)ptr) + ALIGN_SIZE;
 }
 
 static void* _arena_realloc(Allocator *a, void *ptr, size_t size) {
-    size_t actual_size = *(((size_t *)ptr) - 1);
+    // realloc(NULL, size) == malloc(size)
+    if (ptr == NULL)
+        return _arena_alloc(a, size);
+    size_t actual_size = *(size_t *)((char *)ptr - ALIGN_SIZE);
     if (actual_size >= size) {
+        *((size_t *)((char *)ptr - ALIGN_SIZE)) = size;
         return ptr;
     }
 
@@ -50,7 +54,7 @@ static void _arena_free(Allocator *a, void *ptr) {
 
 static size_t _arena_sizeof(Allocator *a, void *ptr) {
     (void)a;
-    return *(((size_t *)ptr) - 1);
+    return *(size_t *)((char *)ptr - ALIGN_SIZE);
 }
 
 AllocVTable arena_alloc_vTable = {

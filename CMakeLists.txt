@@ -3,7 +3,6 @@ project(common C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_COMPILER g++)
 
 include(${CMAKE_BINARY_DIR}/conan_toolchain.cmake)
 
@@ -25,6 +24,7 @@ file(GLOB SRC
     src/list.c
     src/rb_tree.c
     src/str.c
+    src/utils.c
 )
 
 add_library(${PROJECT_NAME} SHARED ${SRC})
@@ -40,7 +40,8 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 target_compile_definitions(${PROJECT_NAME} PRIVATE COMMON_BUILD_DLL PUBLIC COMMON_SHARED)
 
 target_include_directories(common PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
 # Build tests if enabled
@@ -53,11 +54,21 @@ if(BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
 
-# Optional: Install target (headers + library)
+# Optional: Install target (headers + library + CMake package config)
 install(TARGETS common
+    EXPORT commonTargets
     ARCHIVE DESTINATION lib  # For STATIC lib
     LIBRARY DESTINATION lib  # For SHARED lib
 )
+install(EXPORT commonTargets NAMESPACE common:: DESTINATION lib/cmake/common)
+
+include(CMakePackageConfigHelpers)
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/commonConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/commonConfig.cmake
+    INSTALL_DESTINATION lib/cmake/common
+)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/commonConfig.cmake DESTINATION lib/cmake/common)
 install(DIRECTORY include/ DESTINATION include)
 
 # Auto-symlink to project root
