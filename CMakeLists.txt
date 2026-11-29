@@ -19,6 +19,8 @@ file(GLOB SRC
     src/dummy_alloc.c
     src/sys_alloc.c
     src/arena_alloc.c
+    src/buffer_arena.c
+    src/malloc_arena.c
     src/array.c
     src/list.c
     src/rb_tree.c

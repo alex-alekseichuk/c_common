@@ -2,6 +2,8 @@
 #include <unity.h>
 #include <common/common.h>
 #include <common/arena_alloc.h>
+#include <common/buffer_arena.h>
+#include <common/malloc_arena.h>
 #include "allocator.h"
 
 static Arena *dynamic_arena;
@@ -12,13 +14,13 @@ static Arena *static_arena;
 static Allocator *static_allocator;
 
 void globalSetUp(void) {
-    dynamic_arena = make_malloc_arena(10240);
+    dynamic_arena = malloc_arena(10240);
     dynamic_allocator = (Allocator *)dynamic_arena;
     static_arena = make_buffer_arena(static_allocator_buffer, 10240);
     static_allocator = (Allocator *)static_arena;
 }
 void globalTearDown(void) {
-    arena_free(dynamic_arena);
+    free_arena(dynamic_arena);
 }
 void setUp(void) {
 }

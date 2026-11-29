@@ -87,6 +87,7 @@ char *str_cat_n(char *s, const char *data, size_t n) {
     s = str_resize(s, hdr->len + n);
     if (!s) return NULL;
 
+    hdr = str__hdr(s);
     memcpy(s + hdr->len, data, n);
     hdr->len += n;
     s[hdr->len] = '\0';

@@ -16,11 +16,6 @@ _BEGIN_EXTERN_C
 
 typedef struct Arena Arena;
 
-COMMON_API Arena *make_buffer_arena(uint8_t *buffer, size_t size);
-
-COMMON_API Arena *make_malloc_arena(size_t size);
-COMMON_API void arena_free(Arena *a);
-
 COMMON_API void arena_reset(Arena *a);
 
 COMMON_API size_t arena_mark(Arena *a);

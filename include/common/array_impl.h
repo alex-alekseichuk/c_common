@@ -45,7 +45,7 @@ typedef struct Array {
     }                                                   \
     int T##Array##_push(Array *arr, T value) {          \
         if (arr->size <= arr->len) {                    \
-            size_t size = arr->size < 256 ? (2 * arr->size) : (arr->size + ((arr->size + 768) >> 2)); \
+            size_t size = arr->size == 0 ? 2 : (arr->size < 256 ? (2 * arr->size) : (arr->size + ((arr->size + 768) >> 2))); \
             void *data = REALLOC_N(arr->alloc, arr->data, T, size); \
             if (!data) return 0;                        \
             arr->data = data;                           \
@@ -69,8 +69,8 @@ typedef struct Array {
             return (T){0};                              \
     }                                                   \
     int T##Array##_put(Array *arr, size_t i, T value) { \
-        if (i >= arr->size) {                           \
-            size_t size = arr->size < 256 ? (2 * arr->size) : (arr->size + ((arr->size + 768) >> 2)); \
+        if (arr->size <= i) {                           \
+            size_t size = arr->size == 0 ? 2 : (arr->size < 256 ? (2 * arr->size) : (arr->size + ((arr->size + 768) >> 2))); \
             if (size <= i) size = i + 1;                \
             void *data = REALLOC_N(arr->alloc, arr->data, T, size); \
             if (!data) return 0;                        \
@@ -78,9 +78,12 @@ typedef struct Array {
             arr->size = size;                           \
         }                                               \
         T *data = (T *)(arr->data);                     \
-        while (arr->len <= i - 1)                       \
-            data[arr->len++] = (T){0};                  \
-        data[arr->len++] = value;                       \
+        if (arr->len <= i) {                            \
+            while (arr->len < i)                        \
+                data[arr->len++] = (T){0};              \
+            arr->len++;                                 \
+        }                                               \
+        data[i] = value;                                \
         return 1;                                       \
     }                                                   \
 
