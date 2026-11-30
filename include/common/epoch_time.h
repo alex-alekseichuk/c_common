@@ -135,4 +135,3 @@ static double timesec_diff(struct timesec start, struct timesec end) {
 }
 
 _END_EXTERN_C
-
