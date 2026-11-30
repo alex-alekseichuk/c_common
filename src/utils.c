@@ -34,18 +34,6 @@ char* malloc_printf(const char *fmt, ...) {
     return buf;
 }
 
-/*
-    char *line = NULL;
-    size_t len = 0;
-
-    ssize_t nread = read_line(&line, &len, stdin);
-
-    if (nread != -1) {
-        printf("Read: %s", line);
-    }
-
-    free(line);
-*/
 int read_line(char **lineptr, size_t *n, FILE *stream) {
     if (!lineptr || !n || !stream) return -1;
 
