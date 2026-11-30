@@ -6,6 +6,7 @@ find_package(unity REQUIRED)
 # Collect test source files
 file(GLOB TEST_FILES
     src/test_*.c
+    src/alloc/test_*.c
 )
 
 function(copy_dll target dll_target)
@@ -24,7 +25,7 @@ foreach(TEST_FILE ${TEST_FILES})
     get_filename_component(TEST_NAME ${TEST_FILE} NAME_WE)
 
     # create executable
-    add_executable(${TEST_NAME} ${TEST_FILE} src/allocator.c src/stack.c)
+    add_executable(${TEST_NAME} ${TEST_FILE} src/alloc/allocator.c src/stack.c)
 
     # link unity and project library
     target_link_libraries(${TEST_NAME}

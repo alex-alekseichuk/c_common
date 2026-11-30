@@ -1,7 +1,7 @@
 #pragma once
 
 #include "common/common.h"
-#include "common/allocator.h"
+#include "common/alloc/allocator.h"
 
 _BEGIN_EXTERN_C
 

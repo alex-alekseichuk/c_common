@@ -1,5 +1,5 @@
 #include <unity.h>
-#include <common/allocator.h>
+#include <common/alloc/allocator.h>
 
 // Test basic allocation
 void testfn_alloc_t_macro(Allocator *allocator) {

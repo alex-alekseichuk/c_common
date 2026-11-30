@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include "common/allocator.h"
+#include "common/alloc/allocator.h"
 #include "common/array.h"
 #include "common/array_impl.h"
 

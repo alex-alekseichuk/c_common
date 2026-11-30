@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <common/common.h>
-#include <common/allocator.h>
+#include <common/alloc/allocator.h>
 
 // Mock allocator context for testing
 typedef struct MockAlloc {

@@ -4,10 +4,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "common/common.h"
-#include "common/allocator.h"
-#include "common/allocator_impl.h"
-#include "common/arena_alloc.h"
-#include "common/arena_alloc_impl.h"
+#include "common/alloc/allocator.h"
+#include "common/alloc/allocator_impl.h"
+#include "common/alloc/arena_alloc.h"
+#include "common/alloc/arena_alloc_impl.h"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <common/allocator.h>
+#include <common/alloc/allocator.h>
 #include <common/rb_tree.h>
 
 DECL_RB_TREE(int)

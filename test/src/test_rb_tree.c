@@ -2,7 +2,7 @@
 #include <string.h>
  
 #include <common/rb_tree.h>
-#include <common/allocator.h>
+#include <common/alloc/allocator.h>
  
 DECL_RB_TREE(int)
 IMPL_RB_TREE(int)

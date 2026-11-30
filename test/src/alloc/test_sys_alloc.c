@@ -1,5 +1,5 @@
 #include <unity.h>
-#include <common/allocator.h>
+#include <common/alloc/allocator.h>
 #include "allocator.h"
 
 static Allocator *malloc_allocator;

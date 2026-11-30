@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "common/common.h"
-#include "common/arena_alloc.h"
+#include "common/alloc/arena_alloc.h"
 
 _BEGIN_EXTERN_C
 

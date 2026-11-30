@@ -14,12 +14,12 @@ option(BUILD_EXAMPLES "Build examples" ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 file(GLOB SRC
-    src/allocator.c
-    src/dummy_alloc.c
-    src/sys_alloc.c
-    src/arena_alloc.c
-    src/buffer_arena.c
-    src/malloc_arena.c
+    src/alloc/allocator.c
+    src/alloc/dummy_alloc.c
+    src/alloc/sys_alloc.c
+    src/alloc/arena_alloc.c
+    src/alloc/buffer_arena.c
+    src/alloc/malloc_arena.c
     src/array.c
     src/list.c
     src/rb_tree.c

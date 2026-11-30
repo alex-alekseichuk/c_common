@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <string.h>
-#include "common/allocator.h"
+#include "common/alloc/allocator.h"
 
 static void* _dummy_alloc(Allocator *ctx, size_t size) {(void)ctx; (void)size; return NULL;}
 static void* dummy_realloc(Allocator *ctx, void *ptr, size_t size) {(void)ctx; (void)ptr; (void)size; return NULL;}

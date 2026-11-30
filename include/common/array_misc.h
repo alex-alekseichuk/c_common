@@ -9,7 +9,7 @@
 */
 
 #include <stddef.h>
-#include "common/allocator.h"
+#include "common/alloc/allocator.h"
 
 /*
 zero-allocation

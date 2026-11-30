@@ -1,9 +1,9 @@
 #include <complex.h>
 #include <unity.h>
 #include <common/common.h>
-#include <common/arena_alloc.h>
-#include <common/buffer_arena.h>
-#include <common/malloc_arena.h>
+#include <common/alloc/arena_alloc.h>
+#include <common/alloc/buffer_arena.h>
+#include <common/alloc/malloc_arena.h>
 #include "allocator.h"
 
 static Arena *dynamic_arena;

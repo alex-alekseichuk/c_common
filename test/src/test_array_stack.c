@@ -1,5 +1,5 @@
 #include <unity.h>
-#include <common/allocator.h>
+#include <common/alloc/allocator.h>
 #include <common/array.h>
 #include <common/array_stack.h>
 #include "stack.h"

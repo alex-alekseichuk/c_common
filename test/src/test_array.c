@@ -1,10 +1,10 @@
 #include <unity.h>
 #include <stdbool.h>
-#include <common/allocator.h>
-#include <common/arena_alloc.h>
+#include <common/alloc/allocator.h>
+#include <common/alloc/arena_alloc.h>
 #include <common/array.h>
 
-#include "common/malloc_arena.h"
+#include "common/alloc/malloc_arena.h"
 
 static Arena *dynamic_arena;
 static Allocator *dynamic_allocator;
